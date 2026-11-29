@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import Chore from '@/models/Chore';
+import Child from '@/models/Child';
 import { getAuthSession } from '@/lib/auth/auth';
 import { hasPermission } from '@/lib/auth/rbac';
 import { normalizeRecord } from '@/lib/utils/normalizeRecord';
@@ -113,6 +114,20 @@ const { choreId } = await context.params;
       if (body.dueDate !== undefined) chore.dueDate = body.dueDate;
 
       await chore.save();
+
+      // Propagate editable fields to all children's choresList snapshots
+      const choreUpdates: Record<string, any> = {};
+      if (body.taskName !== undefined) choreUpdates['choresList.$.taskName'] = body.taskName;
+      if (body.rewardAmount !== undefined) choreUpdates['choresList.$.rewardAmount'] = body.rewardAmount;
+      if (body.isRecurring !== undefined) choreUpdates['choresList.$.isRecurring'] = body.isRecurring;
+      if (body.intervalDays !== undefined) choreUpdates['choresList.$.intervalDays'] = body.intervalDays;
+      if (body.suggestedTime !== undefined) choreUpdates['choresList.$.suggestedTime'] = body.suggestedTime;
+      if (Object.keys(choreUpdates).length > 0) {
+         await Child.updateMany(
+            { 'choresList.choreId': chore._id },
+            { $set: choreUpdates }
+         );
+      }
 
       const normalized = normalizeRecord(chore.toObject());
       return NextResponse.json(normalized);
