@@ -180,7 +180,7 @@ export default async function DailyRecordsPage({ params, searchParams }: PagePro
                         <h3 className="font-semibold">{child.name}</h3>
                         <p className="text-sm text-gray-600">Age {child.age}</p>
                         <p className="text-sm text-gray-600">
-                           Balance: ${child.currentBalance}
+                           Balance: ${child.currentBalance.toFixed(2)}
                         </p>
                      </Link>
                   ))}
