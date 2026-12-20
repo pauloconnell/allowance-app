@@ -54,12 +54,26 @@ export async function getRolloverChores(
 
    
    // Non-recurring: roll over if incomplete
-   let choreC = { ...chore };
-   if (choreC.completionStatus === 0.5) {
-      choreC.rewardAmount = +(choreC.rewardAmount / 2).toFixed(2);
-      choreC.completionStatus = 0;
+   if (chore.completionStatus < 1) {
+      const fresh = freshChoresMap.get(chore.choreId.toString());
+
+      // Chore was removed from child's list
+      if (!fresh) return acc;
+
+      // Use updated chore definition, preserve completion status
+      const choreC: IDailyChore = {
+         ...fresh,
+         completionStatus: chore.completionStatus
+      };
+
+      if (choreC.completionStatus === 0.5) {
+         choreC.rewardAmount = +(choreC.rewardAmount / 2).toFixed(2);
+         choreC.completionStatus = 0;
+      }
+
+      acc.push(choreC);
    }
-   if (choreC.completionStatus < 1) acc.push(choreC);
+
    return acc;
 }, []);  // initial value of acc must be set to [] here;)
 
@@ -130,7 +144,7 @@ export async function doRecurringChores(
 
    // 2. Loop once: Transform for Today AND Update for the Future
    for (const chore of choresToProcess) {
-      if (existingChoreIds.includes(chore.choreId)) continue; // don't add chores already in list
+      if (existingChoreIds.includes(chore.choreId.toString())) continue; // don't add chores already in list
       // A. Push to the DailyRecord array (Today's Snapshot)
       scheduled.push({
          ...chore,
