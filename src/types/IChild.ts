@@ -12,6 +12,14 @@ export interface IChildChore {
    isActive: boolean;
 }
 
+export interface IRecentChoreStat {
+   recordDate: string;
+   completed: number;
+   partial: number;
+   incomplete: number;
+   total: number;
+}
+
 export interface IChild {        // NOTE: parent fields are only recored on IDailyRecords
    _id: string;
    familyId: string;
@@ -20,6 +28,7 @@ export interface IChild {        // NOTE: parent fields are only recored on IDai
    age: number;
    currentBalance: number;
    choresList: IChildChore[]; // 
+   recentChoreStats?: IRecentChoreStat[];
    avatarUrl?: string;
    createdAt?: string;
    updatedAt?: string;

@@ -42,7 +42,7 @@ export default function ChildrenList({ children, familyId, errorMessage}: Childr
 
           {typeof child.currentBalance !== 'undefined' && (
             <p className="text-gray-600 mb-4">
-              Balance: ${child.currentBalance}
+              Balance: ${child.currentBalance.toFixed(2)}
             </p>
           )}
 

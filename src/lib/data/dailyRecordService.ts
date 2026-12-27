@@ -6,6 +6,7 @@ import { IChore, IDailyChore } from '@/types/IChore';
 import { IChild, IChildChore } from '@/types/IChild';
 import { normalizeRecord } from '@/lib/utils/normalizeRecord';
 import { isSameDay, getLocalTodayString, stringToDate, addDaysToDateString } from '@/lib/utils/dateHelper';
+import { summarizeChores } from '@/lib/utils/recentChoreStats';
 
 
 
@@ -407,6 +408,10 @@ export async function approveDailyRecord(
       throw new Error('Record must be submitted before approval');
    }
 
+   if (record.isApproved) {
+      throw new Error('Record is already approved');
+   }
+
    // // Apply chore adjustments
    // choreAdjustments.forEach(({ choreIndex, parentAdjustedReward, isOverridden }) => {
    //    if (choreIndex >= 0 && choreIndex < record.choresList.length) {
@@ -467,12 +472,34 @@ async function calculateAndApplyPayout(
    // Calculate net payout
    const netPayout = +Math.max(0, totalChoreReward - totalPenalties).toFixed(2);       // Math.mx to prevent loosing money in a day -> can change this to allow it
 
-   // Atomically update child's balance
+   let choreStat: ReturnType<typeof summarizeChores> | undefined;
+   const hasCompletedOrPartialChores = record.choresList.some(
+      (chore: IDailyChore) => chore.completionStatus > 0
+   );
+   if (hasCompletedOrPartialChores) {
+      const recordDate = record.recordDate || record.dueDate;
+      if (!recordDate) {
+         throw new Error('Daily record is missing its record date');
+      }
+      choreStat = summarizeChores(recordDate, record.choresList);
+   }
+
+   // Update the balance and bounded dashboard cache together on the child.
+   const childUpdate = choreStat
+      ? {
+           $inc: { currentBalance: netPayout },
+           $push: {
+              recentChoreStats: {
+                 $each: [choreStat],
+                 $sort: { recordDate: 1 as const },
+                 $slice: -5,
+              },
+           },
+        }
+      : { $inc: { currentBalance: netPayout } };
    const child = await Child.findByIdAndUpdate(
       record.childId,
-      {
-         $inc: { currentBalance: netPayout },
-      },
+      childUpdate,
       { new: true }
    );
 
