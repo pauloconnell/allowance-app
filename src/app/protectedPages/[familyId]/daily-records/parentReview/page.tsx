@@ -201,7 +201,7 @@ return (noYesterday && childId) && (
 
          {record.recordDate}
                                        </span>
-                                       <span className="hidden sm:block"> Earned: ${record.totalReward}</span>
+                                       <span className="hidden xs:block"> Earned: ${record.totalReward}</span>
                                     
                                        
                                    
