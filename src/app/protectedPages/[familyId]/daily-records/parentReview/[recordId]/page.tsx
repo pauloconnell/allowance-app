@@ -167,7 +167,7 @@ export default async function ParentReviewDailyRecordDetailPage({
                </h1>
                {child && (
                   <p className="text-secondary-600 mt-2">
-                     Child: {child.name} | Balance: ${child.currentBalance}
+                     Child: {child.name} | Balance: ${child.currentBalance.toFixed(2)}
                   </p>
                )}
             </div>
@@ -239,8 +239,8 @@ export default async function ParentReviewDailyRecordDetailPage({
                         {record.choresList.map((chore: any, index: number) => (
                            <div key={index} className="border rounded-lg p-4">
                               <div>
-                                 <div className="flex justify-between items-start">
-                                    <div>
+                                 <div className="flex justify-between items-start gap-3">
+                                    <div className="min-w-0">
                                        <h3 className="font-medium">{chore.taskName}</h3>
                                        <div className="flex justify-between space-x-2 w-full">
                                           <p className="text-sm text-gray-600">
@@ -248,7 +248,7 @@ export default async function ParentReviewDailyRecordDetailPage({
                                           </p>
                                        </div>
                                     </div>
-                                    <div className="text-right">
+                                    <div className="text-right   max-w-[80px] shrink-0">
                                        <p className="font-medium">
                                           {chore.completionStatus * 100}% Complete
                                        </p>
