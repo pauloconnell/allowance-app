@@ -7,6 +7,7 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { getUserRoles } from '@/lib/access-control/childAccess';
 import PayoutSubmit from '@/components/Buttons/FormSubmit/PayoutSubmit';
+import { getRecentChoreTotals } from '@/lib/utils/recentChoreStats';
 
 interface PageProps {
    params: Promise<{ familyId: string }>;
@@ -90,12 +91,22 @@ export default async function DashboardPage({ params }: PageProps) {
 
                      <div className="min-h-[200px] sm:min-h-[300px] ">
                         <p className="flex justify-center text-secondary-600 mb-6">
-                           Daily Records Metrics:<br/>
-                           (Future)
+                           Chore completion across the last five approved days
                         </p>
 
                         <div className="flex flex-wrap gap-8 justify-around">
-                           {children.map((child) => (
+                           {children.map((child) => {
+                              const { completed, total } = getRecentChoreTotals(
+                                 child.recentChoreStats || []
+                              );
+                              const completionPercent = total
+                                 ? Math.round((completed / total) * 100)
+                                 : 0;
+                              const completedLabel = Number.isInteger(completed)
+                                 ? completed.toString()
+                                 : completed.toFixed(1);
+
+                              return (
                               <div key={child._id} className="flex flex-col items-center">
                                  <p className="mt-4 font-semibold text-secondary-700">
                                     {child.name}
@@ -105,20 +116,20 @@ export default async function DashboardPage({ params }: PageProps) {
                                  <div
                                     className="w-32 h-32 rounded-full border-4 border-white shadow-inner flex items-center justify-center relative"
                                     style={{
-                                       background: `conic-gradient(#16a34a 75%, #e5e7eb 0)`, // #16a34a is Tailwind green-600
+                                       background: `conic-gradient(#16a34a ${completionPercent}%, #e5e7eb 0)`,
                                     }}
                                  >
                                     {/* Inner circle to make it look like a "Donut" chart (optional) */}
                                     <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center shadow-sm">
                                        <span className="text-xl font-bold text-secondary-800">
-                                          75%
+                                          {completionPercent}%
                                        </span>
                                     </div>
                                  </div>
 
                                
                                  <span className="text-xs text-secondary-500">
-                                    63 of 89 chores done
+                                    {completedLabel} of {total} chores done
                                  </span>
                            
                                  <p className="mt-4 font-semibold text-secondary-700">
@@ -141,7 +152,8 @@ export default async function DashboardPage({ params }: PageProps) {
                                     View/Record Penalties
                                  </Link>
                               </div>
-                           ))}
+                              );
+                           })}
                         </div>
                      </div>
                   </div>

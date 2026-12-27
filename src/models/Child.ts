@@ -62,6 +62,14 @@ const ChildChoreSchema = new Schema({ // this is just keeping data on the curren
 
 }, { _id: true }); // We keep _id: true so we can uniquely identify an instance of Chore if needed
 
+const RecentChoreStatSchema = new Schema({
+  recordDate: { type: String, required: true, match: /^\d{4}-\d{2}-\d{2}$/ },
+  completed: { type: Number, required: true, min: 0 },
+  partial: { type: Number, required: true, min: 0 },
+  incomplete: { type: Number, required: true, min: 0 },
+  total: { type: Number, required: true, min: 0 },
+}, { _id: false });
+
 // 2. Define the Main Schema
 const ChildSchema = new Schema(
    {
@@ -81,7 +89,8 @@ const ChildSchema = new Schema(
       currentBalance: { type: Number, default: 0, required: true },
       avatarUrl: { type: String, default: null },
       // Use the sub-schema here
-      choresList: [ChildChoreSchema]        // Chore db handles master data for chore
+      choresList: [ChildChoreSchema],        // Chore db handles master data for chore
+      recentChoreStats: { type: [RecentChoreStatSchema], default: [] }
    },                                       // child DB choreList handles INSTANCE details about each chore for this child
    { timestamps: true }
 );
