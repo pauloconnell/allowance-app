@@ -11,13 +11,18 @@ import { useEffect } from 'react';
 export default function FamilyProvider({
    children,
    familyId,
+   role,
 }: {
    children: React.ReactNode;
    familyId: string;
+   role: 'parent' | 'child';
 }) {
    useEffect(() => {
-      useFamilyStore.setState({ activeFamilyId: familyId });
-   }, [familyId]);
+      useFamilyStore.setState({
+         activeFamilyId: familyId,
+         activeFamilyRole: role,
+      });
+   }, [familyId, role]);
 
    return <>{children}</>;
 }

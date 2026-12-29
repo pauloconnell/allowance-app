@@ -14,7 +14,7 @@ export default async function ProtectedLayout({ children, }: { children: ReactNo
     redirect("/api/auth/login");
   }
 
-  // 3. Check if user belongs to any family
+  // 3. Check if user belongs to ANY family (because at this level there is no familyId param) Just for onboarding
   const hasFamily = await userHasFamily(session.user.sub);
   
   // 4. If user has no family, redirect to onboarding

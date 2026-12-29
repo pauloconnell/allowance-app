@@ -9,6 +9,7 @@ interface FamilySummary {
 
 interface FamilyState {
   activeFamilyId: string | null;
+  activeFamilyRole: 'parent' | 'child' | null;
   activeChildId: string | null;
   families: FamilySummary[];
   // New State for Children
@@ -18,6 +19,7 @@ interface FamilyState {
   setChildren: (children: IChild[]) => void;
   setFamilies: (families: FamilySummary[]) => void;
   setActiveFamilyId: (id: string | null) => void;
+  setActiveFamilyRole: (role: 'parent' | 'child' | null) => void;
   setActiveChildId: (id: string | null) => void;
 
   // New Actions for Children
@@ -27,6 +29,7 @@ interface FamilyState {
 
 export const useFamilyStore = create<FamilyState>((set, get) => ({
   activeFamilyId: null,
+  activeFamilyRole: null,
   activeChildId: null,
   families: [],
   children: [],
@@ -36,6 +39,7 @@ export const useFamilyStore = create<FamilyState>((set, get) => ({
   })),
   setFamilies: (families: FamilySummary[]) => set({ families }),
   setActiveFamilyId: (id: string | null) => set({ activeFamilyId: id }),
+  setActiveFamilyRole: (role: 'parent' | 'child' | null) => set({ activeFamilyRole: role }),
   setActiveChildId: (id: string | null) => set({ activeChildId: id }),
 
   setChildren: (children: IChild[]) => set({
@@ -65,6 +69,7 @@ export const useFamilyStore = create<FamilyState>((set, get) => ({
 
   clearStore: () => set({
     activeFamilyId: null,
+    activeFamilyRole: null,
     activeChildId: null,
     families: [],
     children: []
